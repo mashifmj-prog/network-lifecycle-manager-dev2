@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetLife Pro - Network Lifecycle Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --success-500: #10b981;
+            --success-600: #059669;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        .dark {
+            --bg-primary: var(--gray-900);
+            --bg-secondary: var(--gray-800);
+            --bg-card: var(--gray-800);
+            --text-primary: white;
+            --text-secondary: var(--gray-300);
+            --border-color: var(--gray-700);
+        }
+
+        .light {
+            --bg-primary: white;
+            --bg-secondary: var(--gray-100);
+            --bg-card: white;
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --border-color: var(--gray-200);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-secondary);
+            padding: 1.5rem 1rem;
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary-500);
+            margin-right: 0.75rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .logo .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .nav-links i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            margin-left: 250px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-btn {
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-btn:hover {
+            background-color: var(--primary-600);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Page Content Styles */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Hero Section Styles */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .hero-feature {
+            text-align: center;
+        }
+
+        .hero-feature i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .hero-feature h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .hero-feature p {
+            opacity: 0.8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .positive {
+            color: var(--success-500);
+        }
+
+        .negative {
+            color: var(--danger-500);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Reports Section */
+        .reports-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropdown-btn:hover {
+            background-color: var(--primary-600);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--bg-card);
+            min-width: 250px;
+            box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+            z-index: 10;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-content a {
+            color: var(--text-primary);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .report-card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .report-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 1rem;
+        }
+
+        .report-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .report-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .report-button {
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex: 1;
+        }
+
+        .report-button:hover {
+            background-color: var(--primary-600);
+        }
+
+        .share-button {
+            background-color: var(--success-500);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-button:hover {
+            background-color: var(--success-600);
+        }
+
+        /* Report View Styles */
+        .report-view {
+            display: none;
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+        
+        .report-view.active {
+            display: block;
+        }
+        
+        .report-view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .report-view-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-500);
+        }
+        
+        .report-view-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .report-content {
+            line-height: 1.8;
+        }
+        
+        .report-section {
+            margin-bottom: 2rem;
+        }
+        
+        .report-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-500);
+            border-left: 4px solid var(--primary-500);
+            padding-left: 1rem;
+        }
+        
+        .report-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .report-metric {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .report-metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .report-metric-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            margin-bottom: 2rem;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .timeline-card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .urgency-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .critical {
+            background-color: var(--danger-500);
+            color: white;
+        }
+
+        .high {
+            background-color: var(--warning-500);
+            color: white;
+        }
+
+        .medium {
+            background-color: var(--warning-500);
+            color: white;
+        }
+
+        .low {
+            background-color: var(--success-500);
+            color: white;
+        }
+
+        .timeline-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .timeline-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .timeline-date {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline-progress {
+            height: 6px;
+            background-color: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .timeline-progress-bar {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Rating Section */
+        .rating-section {
+            display: flex;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .rating-button {
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .rating-button:hover {
+            background-color: var(--primary-600);
+        }
+
+        /* Help Button */
+        .help-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-button:hover {
+            background-color: var(--primary-600);
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .star {
+            font-size: 2rem;
+            color: var(--gray-300);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star.active {
+            color: var(--warning-500);
+        }
+
+        .rating-percentage {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--warning-500);
+        }
+
+        .comment-box {
+            width: 100%;
+            height: 100px;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            resize: none;
+            margin-bottom: 1rem;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .submit-rating {
+            width: 100%;
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .submit-rating:hover:not(:disabled) {
+            background-color: var(--primary-600);
+        }
+
+        .submit-rating:disabled {
+            background-color: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem 0;
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: var(--success-500);
+            margin-bottom: 1rem;
+        }
+
+        .success-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-subtext {
+            color: var(--text-secondary);
+        }
+
+        /* Custom Report Styles */
+        .custom-report-options {
+            margin-bottom: 1.5rem;
+        }
+
+        .report-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .report-option input {
+            margin-right: 0.75rem;
+        }
+
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .export-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .export-option:hover {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .export-option.selected {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .export-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .share-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .share-method {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .share-method:hover {
+            background-color: var(--success-500);
+            color: white;
+        }
+
+        .share-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* AI Help Chat Styles */
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: var(--primary-500);
+            color: white;
+            align-self: flex-end;
+        }
+
+        .ai-message {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            align-self: flex-start;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .chat-input button {
+            margin-left: 0.5rem;
+            padding: 0.75rem 1rem;
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Scheduling Styles */
+        .schedule-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+                gap: 0.5rem;
+            }
+            
+            .nav-links li {
+                margin-bottom: 0;
+            }
+            
+            .nav-links a {
+                white-space: nowrap;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .timeline-grid, .reports-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-network-wired"></i>
+                <div class="logo-text">
+                    <h1>NetLife Pro</h1>
+                    <div class="subtitle">Network Lifecycle Management</div>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" data-page="analytics"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a href="#" data-page="configuration"><i class="fas fa-cogs"></i> Configuration</a></li>
+                <li><a href="#" data-page="history"><i class="fas fa-history"></i> History</a></li>
+                <li>
+                    <div class="dropdown">
+                        <a href="#" data-page="reports"><i class="fas fa-file-alt"></i> Reports <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="#" data-report="executive">Executive Report</a>
+                            <a href="#" data-report="management">Management Report</a>
+                            <a href="#" data-report="operations">Operations Report</a>
+                            <a href="#" data-report="executive-management">Executive + Management</a>
+                            <a href="#" data-report="management-operations">Management + Operations</a>
+                            <a href="#" data-report="executive-operations">Executive + Operations</a>
+                            <a href="#" data-report="technical">Technical Analysis</a>
+                            <a href="#" data-report="custom" id="customReportOption">Custom Report</a>
+                        </div>
+                    </div>
+                </li>
+                <li><a href="#" data-page="alerts"><i class="fas fa-bell"></i> Alerts</a></li>
+                <li><a href="#" data-page="users"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="#" data-page="support"><i class="fas fa-question-circle"></i> Support</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard-page">
+                <!-- Hero Section -->
+                <div class="hero-section">
+                    <h1 class="hero-title">Intelligent Network Lifecycle Management Platform</h1>
+                    <p class="hero-subtitle">Transform reactive maintenance into predictive business assurance</p>
+                    <div class="hero-features">
+                        <div class="hero-feature">
+                            <i class="fas fa-brain"></i>
+                            <h3>AI-Powered Intelligence</h3>
+                            <p>Predictive analytics and automated insights</p>
+                        </div>
+                        <div class="hero-feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Proactive Security</h3>
+                            <p>Continuous monitoring and threat prevention</p>
+                        </div>
+                        <div class="hero-feature">
+                            <i class="fas fa-rocket"></i>
+                            <h3>Performance Optimization</h3>
+                            <p>Automated tuning and capacity planning</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header -->
+                <div class="header">
+                    <h2>Network Dashboard</h2>
+                    <div class="header-actions">
+                        <button class="header-btn" id="refreshBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="header-btn" id="homeBtn">
+                            <i class="fas fa-home"></i> Home
+                        </button>
+                        <button class="theme-toggle" id="themeToggle">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="user-profile">
+                            <div class="user-avatar">MM</div>
+                            <span>MJ Mashifane<br><small>Network Engineer & Administrator</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Network Health</div>
+                            <div class="stat-icon" style="background-color: var(--success-500);">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">94%</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 2% from last week
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Devices Online</div>
+                            <div class="stat-icon" style="background-color: var(--primary-500);">
+                                <i class="fas fa-server"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">248/256</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8 devices restored
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Avg Response Time</div>
+                            <div class="stat-icon" style="background-color: var(--warning-500);">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">42ms</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-up"></i> 5ms from last week
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Security Threats</div>
+                            <div class="stat-icon" style="background-color: var(--danger-500);">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-down"></i> 2 resolved today
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Intelligence Section -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-brain"></i> AI-Powered Network Intelligence
+                        </div>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <p style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--text-secondary);">
+                            Predictive analytics and intelligent lifecycle management for modern network infrastructure
+                        </p>
+                        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-title">Predicted Issues</div>
+                                    <div class="stat-icon" style="background-color: var(--warning-500);">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-value">3</div>
+                                <div class="stat-change">
+                                    Next 7 days
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-title">Automated Resolutions</div>
+                                    <div class="stat-icon" style="background-color: var(--success-500);">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-value">12</div>
+                                <div class="stat-change">
+                                    This month
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-title">Cost Savings</div>
+                                    <div class="stat-icon" style="background-color: var(--primary-500);">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-value">24%</div>
+                                <div class="stat-change">
+                                    vs last quarter
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Failure Probability Forecast</div>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn"><i class="fas fa-ellipsis-v"></i></button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="failureChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Device Health by Region</div>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn"><i class="fas fa-ellipsis-v"></i></button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div class="reports-section">
+                    <div class="section-header">
+                        <div class="section-title">Network Reports</div>
+                        <div class="dropdown">
+                            <button class="dropdown-btn">
+                                <i class="fas fa-file-download"></i> Generate Report <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-content">
+                                <a href="#" data-report="executive">Executive Report</a>
+                                <a href="#" data-report="management">Management Report</a>
+                                <a href="#" data-report="operations">Operations Report</a>
+                                <a href="#" data-report="executive-management">Executive + Management</a>
+                                <a href="#" data-report="management-operations">Management + Operations</a>
+                                <a href="#" data-report="executive-operations">Executive + Operations</a>
+                                <a href="#" data-report="technical">Technical Analysis</a>
+                                <a href="#" data-report="custom" id="customReportDropdown">Custom Report</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--primary-500);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="report-title">Executive Report</div>
+                            </div>
+                            <div class="report-description">
+                                High-level overview of network performance and business impact.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="executive">Generate</button>
+                                <button class="share-button" data-report="executive">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--success-500);">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <div class="report-title">Management Report</div>
+                            </div>
+                            <div class="report-description">
+                                Detailed analysis of network operations and resource allocation.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="management">Generate</button>
+                                <button class="share-button" data-report="management">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--warning-500);">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <div class="report-title">Operations Report</div>
+                            </div>
+                            <div class="report-description">
+                                Technical details and performance metrics for operations teams.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="operations">Generate</button>
+                                <button class="share-button" data-report="operations">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Section -->
+                <div class="timeline-section">
+                    <div class="section-header">
+                        <div class="section-title">Upcoming Maintenance</div>
+                        <div class="section-actions">
+                            <button class="action-btn"><i class="fas fa-plus"></i> Add Schedule</button>
+                        </div>
+                    </div>
+                    <div class="timeline-grid">
+                        <div class="timeline-card">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Router Firmware Update</div>
+                                <div class="urgency-badge critical">Critical</div>
+                            </div>
+                            <div class="timeline-description">
+                                Critical security patches required for core network routers. Update must be completed within 7 days.
+                            </div>
+                            <div class="timeline-progress">
+                                <div class="timeline-progress-bar" style="width: 90%; background-color: var(--danger-500);"></div>
+                            </div>
+                            <div class="timeline-footer">
+                                <div class="timeline-date">Due: 5 days</div>
+                                <button class="report-button">View Details</button>
+                            </div>
+                        </div>
+                        <div class="timeline-card">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Switch Replacement</div>
+                                <div class="urgency-badge high">High</div>
+                            </div>
+                            <div class="timeline-description">
+                                Replace aging switches in data center to prevent potential failures.
+                            </div>
+                            <div class="timeline-progress">
+                                <div class="timeline-progress-bar" style="width: 60%; background-color: var(--warning-500);"></div>
+                            </div>
+                            <div class="timeline-footer">
+                                <div class="timeline-date">Due: 15 days</div>
+                                <button class="report-button">View Details</button>
+                            </div>
+                        </div>
+                        <div class="timeline-card">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Bandwidth Upgrade</div>
+                                <div class="urgency-badge medium">Medium</div>
+                            </div>
+                            <div class="timeline-description">
+                                Upgrade internet bandwidth to accommodate increased remote workforce.
+                            </div>
+                            <div class="timeline-progress">
+                                <div class="timeline-progress-bar" style="width: 30%; background-color: var(--warning-500);"></div>
+                            </div>
+                            <div class="timeline-footer">
+                                <div class="timeline-date">Due: 45 days</div>
+                                <button class="report-button">View Details</button>
+                            </div>
+                        </div>
+                        <div class="timeline-card">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Security Audit</div>
+                                <div class="urgency-badge low">Low</div>
+                            </div>
+                            <div class="timeline-description">
+                                Annual comprehensive security audit and compliance review.
+                            </div>
+                            <div class="timeline-progress">
+                                <div class="timeline-progress-bar" style="width: 10%; background-color: var(--success-500);"></div>
+                            </div>
+                            <div class="timeline-footer">
+                                <div class="timeline-date">Due: 120 days</div>
+                                <button class="report-button">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rating Section -->
+                <div class="rating-section">
+                    <button class="rating-button" id="openRatingModal">
+                        <i class="fas fa-star"></i> Rate Our Platform
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page-content" id="analytics-page">
+                <div class="header">
+                    <h2>Analytics</h2>
+                    <div class="header-actions">
+                        <button class="header-btn" id="refreshAnalytics">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Network Performance Trends</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Peak Usage Hours</div>
+                            <div class="stat-icon" style="background-color: var(--primary-500);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">14:00-16:00</div>
+                        <div class="stat-change">
+                            Daily pattern detected
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Predicted Issues</div>
+                            <div class="stat-icon" style="background-color: var(--warning-500);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-change">
+                            Next 7 days forecast
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Page -->
+            <div class="page-content" id="configuration-page">
+                <div class="header">
+                    <h2>Configuration</h2>
+                    <div class="header-actions">
+                        <button class="header-btn">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Network Device Configuration</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Configured Devices</div>
+                                <div class="stat-icon" style="background-color: var(--success-500);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">224/256</div>
+                            <div class="stat-change">
+                                Optimal configuration
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Pending Updates</div>
+                                <div class="stat-icon" style="background-color: var(--warning-500);">
+                                    <i class="fas fa-sync-alt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">18</div>
+                            <div class="stat-change">
+                                Schedule required
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page-content" id="reports-page">
+                <div class="header">
+                    <h2>Reports</h2>
+                    <div class="header-actions">
+                        <button class="header-btn" id="refreshReports">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report View -->
+                <div class="report-view" id="reportView">
+                    <div class="report-view-header">
+                        <div class="report-view-title" id="reportViewTitle">Executive Report</div>
+                        <div class="report-view-actions">
+                            <button class="header-btn" id="customizeReportBtn">
+                                <i class="fas fa-edit"></i> Customize
+                            </button>
+                            <button class="header-btn" id="shareReportBtnMain">
+                                <i class="fas fa-share-alt"></i> Share
+                            </button>
+                            <button class="header-btn" id="closeReportView">
+                                <i class="fas fa-times"></i> Close
+                            </button>
+                        </div>
+                    </div>
+                    <div class="report-content" id="reportContent">
+                        <!-- Report content will be dynamically generated -->
+                    </div>
+                </div>
+
+                <!-- Reports Grid -->
+                <div class="reports-section">
+                    <div class="section-header">
+                        <div class="section-title">Network Reports</div>
+                        <div class="dropdown">
+                            <button class="dropdown-btn">
+                                <i class="fas fa-file-download"></i> Generate Report <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-content">
+                                <a href="#" data-report="executive">Executive Report</a>
+                                <a href="#" data-report="management">Management Report</a>
+                                <a href="#" data-report="operations">Operations Report</a>
+                                <a href="#" data-report="executive-management">Executive + Management</a>
+                                <a href="#" data-report="management-operations">Management + Operations</a>
+                                <a href="#" data-report="executive-operations">Executive + Operations</a>
+                                <a href="#" data-report="technical">Technical Analysis</a>
+                                <a href="#" data-report="custom" id="customReportDropdown">Custom Report</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--primary-500);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="report-title">Executive Report</div>
+                            </div>
+                            <div class="report-description">
+                                High-level overview of network performance and business impact.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="executive">Generate</button>
+                                <button class="share-button" data-report="executive">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--success-500);">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <div class="report-title">Management Report</div>
+                            </div>
+                            <div class="report-description">
+                                Detailed analysis of network operations and resource allocation.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="management">Generate</button>
+                                <button class="share-button" data-report="management">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon" style="background-color: var(--warning-500);">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <div class="report-title">Operations Report</div>
+                            </div>
+                            <div class="report-description">
+                                Technical details and performance metrics for operations teams.
+                            </div>
+                            <div class="report-actions">
+                                <button class="report-button" data-report="operations">Generate</button>
+                                <button class="share-button" data-report="operations">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other pages would follow similar structure -->
+            <!-- History, Alerts, Users, Support pages -->
+
+        </main>
+    </div>
+
+    <!-- Help Button -->
+    <button class="help-button" id="helpButton">
+        <i class="fas fa-question"></i>
+    </button>
+
+    <!-- Rating Modal -->
+    <div class="modal" id="ratingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Rate Our Platform</div>
+                <button class="close-modal" id="closeRatingModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="rating-percentage" id="ratingPercentage">0%</div>
+                <div class="star-rating" id="starRating">
+                    <span class="star" data-rating="1" data-percentage="20">★</span>
+                    <span class="star" data-rating="2" data-percentage="40">★</span>
+                    <span class="star" data-rating="3" data-percentage="60">★</span>
+                    <span class="star" data-rating="4" data-percentage="80">★</span>
+                    <span class="star" data-rating="5" data-percentage="100">★</span>
+                </div>
+                <textarea class="comment-box" id="commentBox" placeholder="Tell us about your experience (max 200 characters)" maxlength="200"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/200</div>
+                <button class="submit-rating" id="submitRating" disabled>Submit Rating</button>
+            </div>
+            <div class="success-message" id="successMessage">
+                <div class="success-icon">✓</div>
+                <div class="success-text">Submitted!</div>
+                <div class="success-subtext">Thank you for your feedback</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Report Modal -->
+    <div class="modal" id="customReportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Create Custom Report</div>
+                <button class="close-modal" id="closeCustomReportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Select the report sections you want to include:</p>
+                <div class="custom-report-options">
+                    <div class="report-option">
+                        <input type="checkbox" id="executiveSection" value="executive">
+                        <label for="executiveSection">Executive Summary</label>
+                    </div>
+                    <div class="report-option">
+                        <input type="checkbox" id="managementSection" value="management">
+                        <label for="managementSection">Management Overview</label>
+                    </div>
+                    <div class="report-option">
+                        <input type="checkbox" id="operationsSection" value="operations">
+                        <label for="operationsSection">Operations Details</label>
+                    </div>
+                    <div class="report-option">
+                        <input type="checkbox" id="technicalSection" value="technical">
+                        <label for="technicalSection">Technical Analysis</label>
+                    </div>
+                    <div class="report-option">
+                        <input type="checkbox" id="chartsSection" value="charts">
+                        <label for="chartsSection">Charts & Visualizations</label>
+                    </div>
+                    <div class="report-option">
+                        <input type="checkbox" id="timelineSection" value="timeline">
+                        <label for="timelineSection">Maintenance Timeline</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reportName">Report Name:</label>
+                    <input type="text" id="reportName" placeholder="Enter custom report name">
+                </div>
+                <div class="form-group">
+                    <input type="checkbox" id="saveTemplate">
+                    <label for="saveTemplate">Save as template for future use</label>
+                </div>
+                <button class="submit-rating" id="generateCustomReport">Generate Custom Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Report Modal -->
+    <div class="modal" id="shareReportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Share Report</div>
+                <button class="close-modal" id="closeShareReportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="selectedReportInfo" style="margin-bottom: 1.5rem; padding: 1rem; background-color: var(--bg-secondary); border-radius: 0.5rem;">
+                    <strong>Selected Report:</strong> <span id="reportNameDisplay">Executive Report</span>
+                </div>
+                
+                <p>Select export format:</p>
+                <div class="export-options">
+                    <div class="export-option" data-format="pdf">
+                        <div class="export-icon">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <span>PDF</span>
+                    </div>
+                    <div class="export-option" data-format="excel">
+                        <div class="export-icon">
+                            <i class="fas fa-file-excel"></i>
+                        </div>
+                        <span>Excel</span>
+                    </div>
+                    <div class="export-option" data-format="csv">
+                        <div class="export-icon">
+                            <i class="fas fa-file-csv"></i>
+                        </div>
+                        <span>CSV</span>
+                    </div>
+                    <div class="export-option" data-format="html">
+                        <div class="export-icon">
+                            <i class="fas fa-file-code"></i>
+                        </div>
+                        <span>HTML</span>
+                    </div>
+                </div>
+                
+                <p>Select sharing method:</p>
+                <div class="share-methods">
+                    <div class="share-method" data-method="email">
+                        <div class="share-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <span>Email</span>
+                    </div>
+                    <div class="share-method" data-method="link">
+                        <div class="share-icon">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <span>Share Link</span>
+                    </div>
+                    <div class="share-method" data-method="device">
+                        <div class="share-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <span>Device</span>
+                    </div>
+                    <div class="share-method" data-method="cloud">
+                        <div class="share-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <span>Cloud</span>
+                    </div>
+                </div>
+                
+                <button class="submit-rating" id="shareReportBtn">Share Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Report Modal -->
+    <div class="modal" id="scheduleReportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Schedule Report</div>
+                <button class="close-modal" id="closeScheduleReportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="schedule-form">
+                    <div class="form-group">
+                        <label for="scheduleReportType">Report Type:</label>
+                        <select id="scheduleReportType">
+                            <option value="executive">Executive Report</option>
+                            <option value="management">Management Report</option>
+                            <option value="operations">Operations Report</option>
+                            <option value="custom">Custom Report</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="scheduleFrequency">Frequency:</label>
+                        <select id="scheduleFrequency">
+                            <option value="once">One-time</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="scheduleStart">Start Date & Time:</label>
+                        <input type="datetime-local" id="scheduleStart">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="scheduleEnd">End Date (optional):</label>
+                        <input type="date" id="scheduleEnd">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="scheduleRecipients">Recipients:</label>
+                        <input type="text" id="scheduleRecipients" placeholder="Enter email addresses">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="scheduleFormat">Export Format:</label>
+                        <select id="scheduleFormat">
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    
+                    <button class="submit-rating" id="saveScheduleBtn">Save Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Help Chat Modal -->
+    <div class="modal" id="helpChatModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">NetLife Pro Assistant</div>
+                <button class="close-modal" id="closeHelpChatModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message">
+                            Hello! I'm your NetLife Pro assistant. I can help you with network issues, report generation, and answer questions about your network infrastructure. How can I help you today?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask about network issues, reports, or configuration...">
+                        <button id="sendMessageBtn">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced report data with full content
+        const reportTemplates = {
+            executive: {
+                title: "Executive Summary Report",
+                sections: [
+                    {
+                        title: "Executive Overview",
+                        content: "This quarter, network performance has shown significant improvement with 94% overall health. Key business metrics indicate stable operations with proactive maintenance preventing potential downtime."
+                    },
+                    {
+                        title: "Key Performance Indicators",
+                        metrics: [
+                            { label: "Network Uptime", value: "99.98%", trend: "positive" },
+                            { label: "Mean Time to Resolution", value: "2.4h", trend: "positive" },
+                            { label: "Cost per Device", value: "$142", trend: "negative" },
+                            { label: "User Satisfaction", value: "4.7/5", trend: "positive" }
+                        ]
+                    },
+                    {
+                        title: "Business Impact Analysis",
+                        content: "The network infrastructure successfully supported 15% growth in user traffic without degradation in service quality. Proactive maintenance saved an estimated $45,000 in potential downtime costs."
+                    }
+                ]
+            },
+            management: {
+                title: "Management Operations Report",
+                sections: [
+                    {
+                        title: "Operational Overview",
+                        content: "Network operations maintained 248/256 devices online with consistent performance. Response times averaged 42ms, within acceptable thresholds."
+                    },
+                    {
+                        title: "Resource Utilization",
+                        metrics: [
+                            { label: "Bandwidth Utilization", value: "68%", trend: "neutral" },
+                            { label: "Storage Capacity", value: "72%", trend: "warning" },
+                            { label: "CPU Utilization", value: "45%", trend: "positive" },
+                            { label: "Memory Usage", value: "61%", trend: "neutral" }
+                        ]
+                    }
+                ]
+            },
+            operations: {
+                title: "Operations Technical Report",
+                sections: [
+                    {
+                        title: "Technical Performance",
+                        content: "All core network services operating within defined SLAs. No critical incidents reported this period."
+                    },
+                    {
+                        title: "Device Health Metrics",
+                        metrics: [
+                            { label: "Routers Online", value: "98%", trend: "positive" },
+                            { label: "Switches Healthy", value: "96%", trend: "positive" },
+                            { label: "Firewalls Optimal", value: "100%", trend: "positive" },
+                            { label: "APs Connected", value: "94%", trend: "neutral" }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Comprehensive knowledge base for AI help system
+        const knowledgeBase = {
+            networkIssues: [
+                {
+                    question: "slow response time",
+                    answer: "High response times are often caused by bandwidth saturation, hardware limitations, or configuration issues. Check your bandwidth utilization and consider upgrading links or optimizing QoS settings.",
+                    solutions: ["Check bandwidth utilization", "Review QoS configurations", "Consider link upgrade"]
+                },
+                {
+                    question: "device offline",
+                    answer: "Offline devices can result from power issues, network connectivity problems, or device failures. Start by checking power and physical connections, then verify network reachability.",
+                    solutions: ["Check power supply", "Verify physical connections", "Test network connectivity"]
+                },
+                {
+                    question: "security threat",
+                    answer: "Security threats require immediate attention. Isolate affected systems, update security policies, and review access logs. Consider implementing additional security measures.",
+                    solutions: ["Isolate affected systems", "Update security policies", "Review access logs"]
+                },
+                {
+                    question: "high cpu utilization",
+                    answer: "High CPU utilization on network devices can indicate processing bottlenecks or misconfigurations. Check for routing loops, excessive logging, or need for hardware upgrade.",
+                    solutions: ["Check for routing loops", "Reduce logging verbosity", "Consider hardware upgrade"]
+                }
+            ],
+            reportHelp: [
+                {
+                    question: "custom report",
+                    answer: "Custom reports allow you to combine sections from different report types. You can select Executive, Management, Operations, and Technical sections to create a tailored report.",
+                    solutions: ["Select desired sections", "Name your report", "Save as template if needed"]
+                },
+                {
+                    question: "schedule report",
+                    answer: "You can schedule reports to be automatically generated and shared. Choose frequency, recipients, and format. Reports can be sent via email, shared links, or cloud storage.",
+                    solutions: ["Select report type", "Choose frequency", "Set recipients and format"]
+                }
+            ],
+            configuration: [
+                {
+                    question: "device configuration",
+                    answer: "Device configuration management helps maintain network consistency. Use templates for standard configurations and monitor for configuration drift.",
+                    solutions: ["Use configuration templates", "Monitor for changes", "Implement backup procedures"]
+                }
+            ]
+        };
+
+        // Sample data for demonstration
+        const sampleData = {
+            performanceHistory: [
+                { timestamp: "2024-01-15 09:00", health: 94, responseTime: 42, throughput: 850 },
+                { timestamp: "2024-01-15 10:00", health: 87, responseTime: 58, throughput: 720 },
+                { timestamp: "2024-01-15 11:00", health: 92, responseTime: 45, throughput: 890 },
+                { timestamp: "2024-01-15 12:00", health: 95, responseTime: 38, throughput: 920 }
+            ],
+            scheduledReports: [
+                { name: "Weekly Executive", type: "executive", frequency: "weekly", nextRun: "2024-01-19 09:00" },
+                { name: "Monthly Technical", type: "technical", frequency: "monthly", nextRun: "2024-02-01 08:00" }
+            ]
+        };
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+
+        // Page Navigation
+        const navLinks = document.querySelectorAll('.nav-links a[data-page]');
+        const pageContents = document.querySelectorAll('.page-content');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetPage = this.getAttribute('data-page');
+                
+                // Update active states
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show target page
+                pageContents.forEach(page => page.classList.remove('active'));
+                document.getElementById(`${targetPage}-page`).classList.add('active');
+                
+                // Update header title
+                const pageTitle = this.textContent.trim();
+                document.querySelector('.header h2').textContent = pageTitle;
+            });
+        });
+
+        // Refresh Button
+        const refreshBtn = document.getElementById('refreshBtn');
+        refreshBtn.addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                // In a real app, this would refresh data from backend
+                alert('Data refreshed successfully!');
+            }, 1500);
+        });
+
+        // Home Button
+        const homeBtn = document.getElementById('homeBtn');
+        homeBtn.addEventListener('click', function() {
+            navLinks.forEach(l => l.classList.remove('active'));
+            navLinks[0].classList.add('active');
+            pageContents.forEach(page => page.classList.remove('active'));
+            document.getElementById('dashboard-page').classList.add('active');
+            document.querySelector('.header h2').textContent = 'Network Dashboard';
+        });
+
+        // Function to generate report view
+        function generateReportView(reportType) {
+            const report = reportTemplates[reportType];
+            if (!report) return;
+            
+            const reportView = document.getElementById('reportView');
+            const reportTitle = document.getElementById('reportViewTitle');
+            const reportContent = document.getElementById('reportContent');
+            
+            // Set report title
+            reportTitle.textContent = report.title;
+            
+            // Generate report content
+            let contentHTML = '';
+            
+            report.sections.forEach(section => {
+                contentHTML += `<div class="report-section">`;
+                contentHTML += `<h3 class="report-section-title">${section.title}</h3>`;
+                
+                if (section.content) {
+                    contentHTML += `<p>${section.content}</p>`;
+                }
+                
+                if (section.metrics) {
+                    contentHTML += `<div class="report-metrics">`;
+                    section.metrics.forEach(metric => {
+                        contentHTML += `
+                            <div class="report-metric">
+                                <div class="report-metric-value">${metric.value}</div>
+                                <div class="report-metric-label">${metric.label}</div>
+                            </div>
+                        `;
+                    });
+                    contentHTML += `</div>`;
+                }
+                
+                contentHTML += `</div>`;
+            });
+            
+            reportContent.innerHTML = contentHTML;
+            reportView.classList.add('active');
+            
+            // Scroll to report view
+            reportView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Report Generation
+        const reportButtons = document.querySelectorAll('.report-button, .dropdown-content a[data-report]');
+        reportButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const reportType = this.getAttribute('data-report');
+                
+                if (reportType === 'custom') {
+                    document.getElementById('customReportModal').style.display = 'flex';
+                } else {
+                    // Navigate to reports page first
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    document.querySelector('.nav-links a[data-page="reports"]').classList.add('active');
+                    pageContents.forEach(page => page.classList.remove('active'));
+                    document.getElementById('reports-page').classList.add('active');
+                    document.querySelector('.header h2').textContent = 'Reports';
+                    
+                    // Generate and show the report
+                    setTimeout(() => {
+                        generateReportView(reportType);
+                    }, 100);
+                }
+            });
+        });
+
+        // Close report view
+        document.getElementById('closeReportView').addEventListener('click', function() {
+            document.getElementById('reportView').classList.remove('active');
+        });
+
+        // Customize report button
+        document.getElementById('customizeReportBtn').addEventListener('click', function() {
+            document.getElementById('customReportModal').style.display = 'flex';
+        });
+
+        // Share report from report view
+        document.getElementById('shareReportBtnMain').addEventListener('click', function() {
+            const reportTitle = document.getElementById('reportViewTitle').textContent;
+            document.getElementById('reportNameDisplay').textContent = reportTitle;
+            document.getElementById('shareReportModal').style.display = 'flex';
+        });
+
+        // Share Buttons
+        const shareButtons = document.querySelectorAll('.share-button');
+        shareButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const reportType = this.getAttribute('data-report');
+                const reportName = formatReportName(reportType);
+                
+                document.getElementById('reportNameDisplay').textContent = reportName;
+                document.getElementById('shareReportModal').style.display = 'flex';
+            });
+        });
+
+        // Custom Report Generation
+        document.getElementById('generateCustomReport').addEventListener('click', function() {
+            const selectedSections = [];
+            document.querySelectorAll('.custom-report-options input:checked').forEach(checkbox => {
+                selectedSections.push(checkbox.value);
+            });
+            
+            if (selectedSections.length === 0) {
+                alert('Please select at least one section for your custom report.');
+                return;
+            }
+            
+            const reportName = document.getElementById('reportName').value || 'Custom Report';
+            const saveTemplate = document.getElementById('saveTemplate').checked;
+            
+            document.getElementById('customReportModal').style.display = 'none';
+            
+            if (saveTemplate) {
+                alert(`Custom report "${reportName}" generated and saved as template with sections: ${selectedSections.join(', ')}`);
+            } else {
+                alert(`Generating custom report "${reportName}" with sections: ${selectedSections.join(', ')}`);
+            }
+        });
+
+        // Export Format Selection
+        const exportOptions = document.querySelectorAll('.export-option');
+        let selectedFormat = 'pdf';
+        
+        exportOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                exportOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedFormat = this.getAttribute('data-format');
+            });
+        });
+
+        // Share Method Selection
+        const shareMethods = document.querySelectorAll('.share-method');
+        let selectedMethod = 'email';
+        
+        shareMethods.forEach(method => {
+            method.addEventListener('click', function() {
+                shareMethods.forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedMethod = this.getAttribute('data-method');
+            });
+        });
+
+        // Share Report Button
+        document.getElementById('shareReportBtn').addEventListener('click', function() {
+            const reportName = document.getElementById('reportNameDisplay').textContent;
+            
+            document.getElementById('shareReportModal').style.display = 'none';
+            alert(`Sharing ${reportName} as ${selectedFormat.toUpperCase()} via ${selectedMethod}...`);
+        });
+
+        // Schedule Functionality
+        document.querySelector('.action-btn').addEventListener('click', function() {
+            document.getElementById('scheduleReportModal').style.display = 'flex';
+        });
+
+        document.getElementById('saveScheduleBtn').addEventListener('click', function() {
+            const reportType = document.getElementById('scheduleReportType').value;
+            const frequency = document.getElementById('scheduleFrequency').value;
+            const startDate = document.getElementById('scheduleStart').value;
+            const recipients = document.getElementById('scheduleRecipients').value;
+            
+            document.getElementById('scheduleReportModal').style.display = 'none';
+            alert(`Scheduled ${formatReportName(reportType)} to run ${frequency} starting ${startDate} for ${recipients}`);
+        });
+
+        // AI Help Chat System
+        const helpButton = document.getElementById('helpButton');
+        const helpChatModal = document.getElementById('helpChatModal');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        helpButton.addEventListener('click', function() {
+            helpChatModal.style.display = 'flex';
+        });
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function findAnswer(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // Check network issues
+            for (const issue of knowledgeBase.networkIssues) {
+                if (lowerQuestion.includes(issue.question)) {
+                    return {
+                        answer: issue.answer,
+                        solutions: issue.solutions
+                    };
+                }
+            }
+            
+            // Check report help
+            for (const help of knowledgeBase.reportHelp) {
+                if (lowerQuestion.includes(help.question)) {
+                    return {
+                        answer: help.answer,
+                        solutions: help.solutions
+                    };
+                }
+            }
+            
+            // Check configuration
+            for (const config of knowledgeBase.configuration) {
+                if (lowerQuestion.includes(config.question)) {
+                    return {
+                        answer: config.answer,
+                        solutions: config.solutions
+                    };
+                }
+            }
+            
+            // Default response
+            return {
+                answer: "I understand you're asking about network management. Based on your NetLife Pro data, I can help with network issues, report generation, or configuration questions. Could you please provide more specific details?",
+                solutions: ["Check the Analytics page for performance data", "Review the Reports section for detailed insights", "Visit Configuration for device settings"]
+            };
+        }
+
+        sendMessageBtn.addEventListener('click', function() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                chatInput.value = '';
+                
+                // Simulate AI thinking
+                setTimeout(() => {
+                    const response = findAnswer(message);
+                    addMessage(response.answer);
+                    
+                    // Add solutions if available
+                    if (response.solutions && response.solutions.length > 0) {
+                        setTimeout(() => {
+                            addMessage("Recommended actions: " + response.solutions.join(", "));
+                        }, 500);
+                    }
+                }, 1000);
+            }
+        });
+
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessageBtn.click();
+            }
+        });
+
+        // Custom Report Option
+        document.getElementById('customReportOption').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('customReportModal').style.display = 'flex';
+        });
+
+        document.getElementById('customReportDropdown').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('customReportModal').style.display = 'flex';
+        });
+
+        function formatReportName(reportType) {
+            return reportType.split('-')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+        }
+
+        // Rating Modal
+        const ratingModal = document.getElementById('ratingModal');
+        const openRatingModal = document.getElementById('openRatingModal');
+        const closeRatingModal = document.getElementById('closeRatingModal');
+        const stars = document.querySelectorAll('.star');
+        const ratingPercentage = document.getElementById('ratingPercentage');
+        const commentBox = document.getElementById('commentBox');
+        const charCount = document.getElementById('charCount');
+        const submitRating = document.getElementById('submitRating');
+        const successMessage = document.getElementById('successMessage');
+        const modalBody = document.querySelector('.modal-body');
+
+        let selectedRating = 0;
+        let selectedPercentage = 0;
+
+        openRatingModal.addEventListener('click', () => {
+            ratingModal.style.display = 'flex';
+        });
+
+        closeRatingModal.addEventListener('click', () => {
+            ratingModal.style.display = 'none';
+            resetRatingForm();
+        });
+
+        // Star Rating
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.getAttribute('data-rating'));
+                selectedPercentage = parseInt(this.getAttribute('data-percentage'));
+                updateStars(selectedRating);
+                updateRatingPercentage();
+                updateSubmitButton();
+            });
+
+            star.addEventListener('mouseover', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                updateStars(rating, true);
+            });
+
+            star.addEventListener('mouseout', function() {
+                updateStars(selectedRating);
+            });
+        });
+
+        function updateStars(rating, isHover = false) {
+            stars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function updateRatingPercentage() {
+            ratingPercentage.textContent = `${selectedPercentage}%`;
+        }
+
+        // Comment Box Character Count
+        commentBox.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            updateSubmitButton();
+        });
+
+        function updateSubmitButton() {
+            if (selectedRating > 0) {
+                submitRating.disabled = false;
+            } else {
+                submitRating.disabled = true;
+            }
+        }
+
+        // Submit Rating
+        submitRating.addEventListener('click', function() {
+            // Show success message
+            modalBody.style.display = 'none';
+            successMessage.style.display = 'block';
+            
+            // After 3 seconds, close the modal
+            setTimeout(() => {
+                ratingModal.style.display = 'none';
+                resetRatingForm();
+            }, 3000);
+        });
+
+        function resetRatingForm() {
+            selectedRating = 0;
+            selectedPercentage = 0;
+            updateStars(0);
+            updateRatingPercentage();
+            commentBox.value = '';
+            charCount.textContent = '0';
+            submitRating.disabled = true;
+            modalBody.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                if (event.target.id === 'ratingModal') {
+                    resetRatingForm();
+                }
+            }
+        });
+
+        // Close modal buttons
+        document.getElementById('closeCustomReportModal').addEventListener('click', function() {
+            document.getElementById('customReportModal').style.display = 'none';
+        });
+
+        document.getElementById('closeShareReportModal').addEventListener('click', function() {
+            document.getElementById('shareReportModal').style.display = 'none';
+        });
+
+        document.getElementById('closeScheduleReportModal').addEventListener('click', function() {
+            document.getElementById('scheduleReportModal').style.display = 'none';
+        });
+
+        document.getElementById('closeHelpChatModal').addEventListener('click', function() {
+            document.getElementById('helpChatModal').style.display = 'none';
+        });
+
+        // Charts
+        // Failure Probability Chart
+        const failureCtx = document.getElementById('failureChart').getContext('2d');
+        const failureChart = new Chart(failureCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Failure Probability',
+                    data: [12, 19, 15, 17, 14, 16, 18, 15, 13, 11, 9, 7],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 25,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Region Health Chart
+        const regionCtx = document.getElementById('regionChart').getContext('2d');
+        const regionChart = new Chart(regionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Western Cape', 'Gauteng', 'KwaZulu-Natal', 'Eastern Cape', 'Free State', 'Other'],
+                datasets: [{
+                    data: [30, 25, 15, 12, 10, 8],
+                    backgroundColor: [
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#8b5cf6',
+                        '#6b7280'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // Analytics Chart
+        const analyticsCtx = document.getElementById('analyticsChart').getContext('2d');
+        const analyticsChart = new Chart(analyticsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Network Traffic (GB)',
+                    data: [125, 140, 135, 155, 160, 110, 95],
+                    backgroundColor: '#3b82f6',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+            }
+        });
+
+        // Initialize with default selections
+        exportOptions[0].classList.add('selected');
+        shareMethods[0].classList.add('selected');
+
+        // Set default schedule date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('scheduleStart').value = tomorrow.toISOString().slice(0, 16);
+    </script>
+</body>
+</html>
